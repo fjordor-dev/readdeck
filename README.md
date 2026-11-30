@@ -63,3 +63,9 @@ Online features are user-initiated only and can be turned off completely via **S
 Released under the [MIT License](LICENSE).
 
 ReadDeck is an independent community plugin and is not affiliated with Obsidian or Open Library. Book metadata and cover artwork belong to their respective rights holders.
+
+## Support
+
+If you find ReadDeck useful, you can support its development here:
+
+[![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-ffdd00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/fjordor)

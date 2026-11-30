@@ -6,5 +6,6 @@
   "description": "A local-first book library and EPUB reader. Log reading sessions, customize metadata, and keep ordinary Markdown notes.",
   "author": "fjordor-dev",
   "isDesktopOnly": false,
-  "authorUrl": "https://github.com/fjordor-dev"
+  "authorUrl": "https://github.com/fjordor-dev",
+  "fundingUrl": "https://buymeacoffee.com/fjordor"
 }
