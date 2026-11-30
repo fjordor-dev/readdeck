@@ -1,7 +1,7 @@
 {
   "id": "readdeck",
   "name": "ReadDeck",
-  "version": "0.4.10",
+  "version": "0.4.11",
   "minAppVersion": "1.5.0",
   "description": "A local-first book library and EPUB reader. Log reading sessions, customize metadata, and keep ordinary Markdown notes.",
   "author": "fjordor-dev",
