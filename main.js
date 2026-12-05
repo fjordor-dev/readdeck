@@ -1101,6 +1101,17 @@ class ReadDeckView extends ItemView {
       return b.file.stat.mtime - a.file.stat.mtime;
     });
 
+    const rndLibBtn = filterRow.createEl("button", { cls: "bs-btn", text: "\uD83C\uDFB2 Pick random" });
+    rndLibBtn.onclick = () => {
+      if (!filtered.length) { new Notice("No books match the current filter."); return; }
+      const unread = filtered.filter(b => b.statusKey === "want");
+      const pool = unread.length ? unread : filtered;
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      this.selectedBookPath = pick.path;
+      this.render();
+      new Notice(`\uD83C\uDFB2 ${pick.titel}`);
+    };
+
     if (!this.compactMode) {
       const grid = main.createDiv({ cls: "bs-grid" });
       for (const b of filtered) {
@@ -1422,7 +1433,22 @@ class ReadDeckView extends ItemView {
   renderLocalArchive(main) {
     const headerRow = main.createDiv({ cls: "bs-header-row" });
     headerRow.createEl("h2", { text: `Vault & Local Archive (${this.ghostCache.length} unique titles)` });
-    headerRow.createEl("button", { cls: "bs-btn", text: "🔄 Rescan files" }).onclick = async () => { await this.scanAllSources(); this.render(); };
+    const archActions = headerRow.createDiv({ attr: { style: "display:flex;gap:8px;flex-wrap:wrap;" } });
+    archActions.createEl("button", { cls: "bs-btn", text: "\uD83C\uDFB2 Pick random" }).onclick = () => {
+      const qNow = this.ghostQuery.toLowerCase().trim();
+      const poolAll = this.ghostCache.filter(it => {
+        if (this.ghostExtFilter === "VAULT" && !it.vaultFileName) return false;
+        else if (this.ghostExtFilter !== "ALL" && this.ghostExtFilter !== "VAULT" && it.rawExt !== this.ghostExtFilter) return false;
+        return !qNow || it.linkName.toLowerCase().includes(qNow) || it.author.toLowerCase().includes(qNow) || it.title.toLowerCase().includes(qNow) || it.kategori.toLowerCase().includes(qNow);
+      });
+      if (!poolAll.length) { new Notice("No archive titles match the current filter."); return; }
+      const unowned = poolAll.filter(it => !it.exists);
+      const pool = unowned.length ? unowned : poolAll;
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      new Notice(`\uD83C\uDFB2 ${pick.title} \u2014 ${pick.author}`);
+      this.openPreviewFor(pick);
+    };
+    archActions.createEl("button", { cls: "bs-btn", text: "\uD83D\uDD04 Rescan files" }).onclick = async () => { await this.scanAllSources(); this.render(); };
 
     const controls = main.createDiv({ cls: "bs-controls-row" });
     const inp = controls.createEl("input", { cls: "bs-search", attr: { type: "text", placeholder: "Filter Vault EPUBs, external library, or index...", value: this.ghostQuery } });
