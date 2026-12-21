@@ -168,9 +168,19 @@ body.is-mobile .view-content.deck-mobile-content .fs-root select {
   padding-bottom: calc(120px + env(safe-area-inset-bottom, 24px)) !important;
   overflow-y: auto !important;
 }
+/* Fix för Android/mobil: Preview & Create Book Note (bs-klasser) */
+.is-mobile .bs-preview-card {
+  padding-bottom: calc(140px + env(safe-area-inset-bottom, 24px)) !important;
+  margin-bottom: calc(100px + env(safe-area-inset-bottom, 24px)) !important;
+}
 
-.is-mobile .readdeck-preview-cover,
-.is-mobile .readdeck-cover-placeholder {
-  margin-bottom: 12px !important;
-  min-height: auto !important;
+.is-mobile .bs-preview-top {
+  gap: 10px !important;
+  margin-bottom: 10px !important;
+}
+
+.is-mobile .bs-preview-cover {
+  max-height: 80px !important;
+  min-height: 0 !important;
+  padding: 6px !important;
 }
