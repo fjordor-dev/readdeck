@@ -162,12 +162,7 @@ body.is-mobile .view-content.deck-mobile-content .fs-root select {
   font-size: 16px;
   min-height: 40px;
 }
-/* Fix för Android/mobil: Create note-knapp */
-.is-mobile .readdeck-view-content,
-.is-mobile .workspace-leaf-content[data-type*="readdeck"] .view-content {
-  padding-bottom: calc(120px + env(safe-area-inset-bottom, 24px)) !important;
-  overflow-y: auto !important;
-}
+
 /* Fix för Android/mobil: Preview & Create Book Note (bs-klasser) */
 .is-mobile .bs-preview-card {
   padding-bottom: calc(140px + env(safe-area-inset-bottom, 24px)) !important;
