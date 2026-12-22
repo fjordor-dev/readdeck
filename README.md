@@ -55,7 +55,7 @@ Online features are user-initiated only and can be turned off completely via **S
 | `openlibrary.org` | User-initiated book searches and missing-metadata lookups |
 | `covers.openlibrary.org` | Cover previews and optional local cover downloads into the vault |
 
-- **Cover download protection:** Downloaded covers are verified against supported image signatures (JPEG, PNG, WebP, GIF) and capped at 3 MiB before saving.
+- **Cover download protection:** Downloaded covers are verified against supported image signatures (JPEG, PNG, WebP, GIF) and capped at 50 Kb before saving.
 - **Desktop vs. Mobile:** Core library management, online search, offline covers, CSV import, Daily Note mirroring, and vault-stored EPUB reading work on both desktop and mobile. Optional external-disk scanning and external app launching are strictly guarded behind `Platform.isDesktopApp` and are never invoked on mobile.
 
 ## License & Attribution
