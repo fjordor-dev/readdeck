@@ -34,7 +34,7 @@
 .bs-compact-list { display: flex; flex-direction: column; gap: 6px; }
 .bs-compact-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-radius: 8px; background: var(--background-secondary); cursor: pointer; border: 1px solid transparent; gap: 10px; }
 .bs-compact-row.selected { border-color: var(--interactive-accent); }
-.bs-sidebar { width: 345px; border-left: 1px solid var(--background-modifier-border); background: var(--background-secondary); padding: 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+.bs-sidebar { width: 345px; max-width: 100%; border-left: 1px solid var(--background-modifier-border); background: var(--background-secondary); padding: 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
 .bs-side-top { display: flex; gap: 14px; }
 .bs-side-cover { width: 84px; height: 125px; border-radius: 6px; background: var(--background-primary-alt); overflow: hidden; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
 .bs-side-cover img { width: 100%; height: 100%; object-fit: cover; }
