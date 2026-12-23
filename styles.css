@@ -164,18 +164,20 @@ body.is-mobile .view-content.deck-mobile-content .fs-root select {
 }
 
 /* Fix för Android/mobil: Preview & Create Book Note (bs-klasser) */
-.is-mobile .bs-preview-card {
-  padding-bottom: calc(140px + env(safe-area-inset-bottom, 24px)) !important;
-  margin-bottom: calc(100px + env(safe-area-inset-bottom, 24px)) !important;
+body.is-mobile .view-content.deck-mobile-content .bs-root .bs-preview-card {
+  padding-bottom: calc(140px + env(safe-area-inset-bottom, 24px));
+  margin-bottom: calc(100px + env(safe-area-inset-bottom, 24px));
 }
 
-.is-mobile .bs-preview-top {
-  gap: 10px !important;
-  margin-bottom: 10px !important;
+body.is-mobile .view-content.deck-mobile-content .bs-root .bs-preview-top {
+  gap: 10px;
+  margin-bottom: 10px;
 }
 
-.is-mobile .bs-preview-cover {
-  max-height: 80px !important;
-  min-height: 0 !important;
-  padding: 6px !important;
+body.is-mobile .view-content.deck-mobile-content .bs-root .bs-preview-cover {
+  max-height: 80px;
+  min-height: 0;
+  padding: 6px;
+}
+
 }
