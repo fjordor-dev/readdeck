@@ -100,7 +100,7 @@ function safeParseJson(resp) {
 }
 
 function detectValidImageExt(arrayBuffer) {
-  if (!arrayBuffer || arrayBuffer.byteLength < 200 || arrayBuffer.byteLength > 50 * 1024) return null;
+  if (!arrayBuffer || arrayBuffer.byteLength < 200 || arrayBuffer.byteLength > 3 * 1024 * 1024) return null;
   const b = new Uint8Array(arrayBuffer, 0, Math.min(12, arrayBuffer.byteLength));
   if (b[0] === 0xFF && b[1] === 0xD8 && b[2] === 0xFF) return "jpg";
   if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4E && b[3] === 0x47) return "png";
@@ -238,7 +238,7 @@ async function downloadCoverSafely(app, settings, url, baseName, fallbackFolder)
     const resp = await requestUrl({ url });
     const ext = detectValidImageExt(resp.arrayBuffer);
     if (!ext) return url;
-    const _comp = await deckCompressImageBuffer(resp.arrayBuffer, 50 * 1024, 450);
+    const _comp = await deckCompressImageBuffer(resp.arrayBuffer, 50 * 1024, 400);
     const folder = (settings.coversFolder || fallbackFolder).replace(/^\/+|\/+$/g, "");
     await ensureVaultFolder(app, folder);
     const safe = baseName.replace(/[\\/*?:"<>|]/g, "").trim().slice(0, 120);
@@ -449,7 +449,7 @@ class ReadDeckSettingTab extends PluginSettingTab {
     if (this.plugin.settings.onlineSearchEnabled !== false) {
       new Setting(coreBody)
         .setName("Save covers locally (Offline mode)")
-        .setDesc("Download validated covers (max 3 MiB) into your vault instead of linking to external URLs.")
+        .setDesc("Download & auto-compress covers (max 400 px, 50 KB) into your vault instead of linking to external URLs.")
         .addToggle(t => t.setValue(Boolean(this.plugin.settings.saveCoversLocally)).onChange(async v => {
           this.plugin.settings.saveCoversLocally = v; await this.plugin.saveSettings(); this.display();
         }));
@@ -460,6 +460,13 @@ class ReadDeckSettingTab extends PluginSettingTab {
           placeholder: "99 Obsidian/_Bilagor/Bokomslag", value: this.plugin.settings.coversFolder, datalistId,
           onSave: async v => { this.plugin.settings.coversFolder = v; await this.plugin.saveSettings(); }
         });
+      new Setting(coreBody)
+        .setName("Clean unused covers")
+        .setDesc("Scan the local covers folder for images not linked from any book note, and optionally move them to trash.")
+        .addButton(btn => btn.setButtonText("Scan & clean unused covers").onClick(async () => {
+          await this.plugin.cleanUnusedCovers();
+        }));
+
       }
     }
 
@@ -1607,7 +1614,13 @@ class EpubReaderView extends ItemView {
           fm.reading_ratio = ratio;
         }
         fm.progress = progress;
-        if (normalizeDefKey(fm.status, statusDefs, "want") === "want" && (this.currentChapter > 0 || this.currentPage > 0)) {
+        if (progress >= 100) {
+          fm.status = defKeyToYaml("completed", useSv ? "sv" : "en", statusDefs);
+          const finKey = useSv ? "avslutad" : "finished";
+          if (!fm.avslutad && !fm.finished) {
+            fm[finKey] = new Date().toISOString().slice(0, 10);
+          }
+        } else if (normalizeDefKey(fm.status, statusDefs, "want") === "want" && (this.currentChapter > 0 || this.currentPage > 0)) {
           fm.status = defKeyToYaml("reading", useSv ? "sv" : "en", statusDefs);
         }
       });
@@ -1950,12 +1963,13 @@ class EpubReaderView extends ItemView {
       }, { passive: true });
 
       viewport.addEventListener("click", (e) => {
+        if (e.target.closest("button, a, input, select, textarea, .menu, .modal, [role='button']")) return;
         if (swiped || touchMoved) { swiped = false; touchMoved = false; return; }
         if (window.getSelection()?.toString().trim()) return;
         const rect = viewport.getBoundingClientRect();
         const relX = e.clientX - rect.left;
-        if (relX < rect.width * 0.33) this.prevPage();
-        else if (relX > rect.width * 0.67) this.nextPage();
+        if (relX < rect.width * 0.15) this.prevPage();
+        else if (relX > rect.width * 0.85) this.nextPage();
         else this.toggleToolbar();
       });
 
@@ -2214,6 +2228,44 @@ module.exports = class ReadDeckPlugin extends Plugin {
     new Notice(`CSV Import complete: ${created} added, ${skipped} skipped.`);
   }
 
+  async cleanUnusedCovers() {
+    const folder = (this.settings.coversFolder || "99 Obsidian/_Bilagor/Bokomslag").replace(/^\/+|\/+$/g, "");
+    const imageFiles = collectFolderFiles(this.app, folder, ["jpg", "jpeg", "png", "webp", "gif"]);
+    if (!imageFiles.length) {
+      new Notice("No cover images found in " + folder);
+      return;
+    }
+    const booksFolder = (this.settings.booksFolder || "").replace(/^\/+|\/+$/g, "");
+    const noteFiles = collectFolderFiles(this.app, booksFolder, ["md"]);
+    const usedText = [];
+    for (const nf of noteFiles) {
+      const fm = this.app.metadataCache.getFileCache(nf)?.frontmatter;
+      if (fm) usedText.push(JSON.stringify(fm));
+      try { usedText.push(await this.app.vault.read(nf)); } catch (e) {}
+    }
+    const combined = usedText.join("\n").toLowerCase();
+    const orphans = imageFiles.filter(img => {
+      const nameLow = img.name.toLowerCase();
+      const pathLow = img.path.toLowerCase();
+      return !combined.includes(nameLow) && !combined.includes(pathLow);
+    });
+    if (!orphans.length) {
+      new Notice("No unused covers found! All " + imageFiles.length + " covers are in use.");
+      return;
+    }
+    const totalKb = Math.round(orphans.reduce((acc, f) => acc + (f.stat?.size || 0), 0) / 1024);
+    const ok = window.confirm(`Found ${orphans.length} unused cover(s) (${totalKb} KB) in "${folder}".\n\nMove them to trash?`);
+    if (!ok) return;
+    let deleted = 0;
+    for (const f of orphans) {
+      try {
+        await this.app.vault.trash(f, true);
+        deleted++;
+      } catch (e) {}
+    }
+    new Notice(`Moved ${deleted} unused cover(s) to trash.`);
+  }
+
   async activateShelfView() {
     const leaves = this.app.workspace.getLeavesOfType(VIEW_TYPE_SHELF);
     if (leaves.length > 0) { this.app.workspace.revealLeaf(leaves[0]); return; }
@@ -2278,3 +2330,5 @@ async function deckCompressImageBuffer(arrayBuffer, maxBytes = 50 * 1024, maxDim
     return { buffer: arrayBuffer, ext: "jpg" };
   }
 }
+
+/* nosourcemap */
